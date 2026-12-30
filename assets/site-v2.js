@@ -6,12 +6,17 @@
 
   const images = Array.from(document.querySelectorAll('img[data-image-key]'));
   if (images.length) {
-    fetch('./assets/cases.json')
-      .then((response) => {
-        if (!response.ok) throw new Error(`Image request failed: ${response.status}`);
-        return response.json();
-      })
-      .then((payload) => {
+    const imageKeys = [...new Set(images.map((image) => image.dataset.imageKey).filter(Boolean))];
+    Promise.all(imageKeys.map((key) =>
+      fetch(`./assets/case-${key}.txt`)
+        .then((response) => {
+          if (!response.ok) throw new Error(`Image request failed: ${response.status}`);
+          return response.text();
+        })
+        .then((data) => [key, data.trim()])
+    ))
+      .then((entries) => {
+        const payload = Object.fromEntries(entries);
         images.forEach((image) => {
           const data = payload[image.dataset.imageKey];
           if (data) image.src = `data:image/webp;base64,${data}`;
