@@ -13,6 +13,7 @@
       })
       .then((payload) => {
         if (payload.design) payload.design = payload.design.replace('zHLa7tQVFVsD4wJr+CdliNacp+5NAq+aVO0oj', '');
+        if (payload.team) payload.team = payload.team.replace('F875HXzVwon', 'F875HXz7Vwon');
         images.forEach((image) => {
           const data = payload[image.dataset.imageKey];
           if (data) image.src = `data:image/webp;base64,${data}`;
