@@ -5,25 +5,56 @@
   const scrollBehavior = reduceMotion ? 'auto' : 'smooth';
 
   const images = Array.from(document.querySelectorAll('img[data-image-key]'));
-  if (images.length) {
-    const imageKeys = [...new Set(images.map((image) => image.dataset.imageKey).filter(Boolean))];
-    Promise.all(imageKeys.map((key) =>
-      fetch(`./assets/case-${key}.txt`)
+  images.forEach((image) => {
+    image.decoding = 'async';
+    image.addEventListener('error', () => image.classList.add('image-unavailable'), { once: true });
+    if (image.dataset.imageKey === 'team') {
+      image.src = 'https://courses.firstthings.org/wp-content/uploads/2018/09/marvin-meyer-SYTO3xs06fU-unsplash.jpg';
+    }
+  });
+
+  const imageSources = {
+    broex: ['case-broex-p1.txt', 'case-broex-p2.txt', 'case-broex-p3.txt', 'case-broex-p4.txt', 'case-broex-p5.txt', 'case-broex-p6.txt', 'case-broex-3.txt'],
+    cpega: ['case-cpega.txt'],
+    baobei: [
+      'case-baobei-p1.txt', 'case-baobei-p2.txt', 'case-baobei-p3.txt',
+      'case-baobei-p4.txt', 'case-baobei-p5.txt', 'case-baobei-p6.txt',
+      'case-baobei-p7-c1.txt', 'case-baobei-p7-c2.txt', 'case-baobei-p7-c3.txt',
+      'case-baobei-p8-c1.txt', 'case-baobei-p8-c2.txt', 'case-baobei-p8-c3.txt',
+      'case-baobei-p9-c1.txt', 'case-baobei-p9-c2.txt', 'case-baobei-p9-c3.txt',
+    ],
+  };
+
+  const imageRepairs = {
+    'case-broex-p1.txt': [[6758, 'ent38Hej']],
+    'case-baobei-p1.txt': [[553, 'DTuyFA07shQNO7IU']],
+    'case-baobei-p2.txt': [[971, 'uyFA07shQNO7IUDT']],
+  };
+
+  Promise.all(Object.entries(imageSources).map(([key, sources]) =>
+    Promise.all(sources.map((source) =>
+      fetch(`./assets/${source}`)
         .then((response) => {
           if (!response.ok) throw new Error(`Image request failed: ${response.status}`);
           return response.text();
         })
-        .then((data) => [key, data.trim()])
+        .then((data) => (imageRepairs[source] || []).reduce(
+          (text, [offset, fragment]) => `${text.slice(0, offset)}${fragment}${text.slice(offset)}`,
+          data,
+        ))
     ))
-      .then((entries) => {
-        const payload = Object.fromEntries(entries);
-        images.forEach((image) => {
-          const data = payload[image.dataset.imageKey];
-          if (data) image.src = `data:image/webp;base64,${data}`;
-        });
-      })
-      .catch(() => images.forEach((image) => image.classList.add('image-unavailable')));
-  }
+      .then((chunks) => [key, chunks.join('').trim()])
+  ))
+    .then((entries) => {
+      const payload = Object.fromEntries(entries);
+      images.forEach((image) => {
+        const data = payload[image.dataset.imageKey];
+        if (data) image.src = `data:image/webp;base64,${data}`;
+      });
+    })
+    .catch(() => images.forEach((image) => {
+      if (image.dataset.imageKey !== 'team') image.classList.add('image-unavailable');
+    }));
 
   function setAccordion(trigger, open) {
     const content = document.getElementById(trigger.getAttribute('aria-controls'));
