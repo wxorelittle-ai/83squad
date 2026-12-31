@@ -4,12 +4,18 @@
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scrollBehavior = reduceMotion ? 'auto' : 'smooth';
 
+  const directImageSources = {
+    team: 'https://courses.firstthings.org/wp-content/uploads/2018/09/marvin-meyer-SYTO3xs06fU-unsplash.jpg',
+  };
+
   const images = Array.from(document.querySelectorAll('img[data-image-key]'));
   images.forEach((image) => {
     image.decoding = 'async';
     image.addEventListener('error', () => image.classList.add('image-unavailable'), { once: true });
-    if (image.dataset.imageKey === 'team') {
-      image.src = 'https://courses.firstthings.org/wp-content/uploads/2018/09/marvin-meyer-SYTO3xs06fU-unsplash.jpg';
+    const directSource = directImageSources[image.dataset.imageKey];
+    if (directSource) {
+      if (image.dataset.imageKey !== 'team') image.referrerPolicy = 'no-referrer';
+      image.src = directSource;
     }
   });
 
@@ -23,6 +29,11 @@
       'case-baobei-p8-c1.txt', 'case-baobei-p8-c2.txt', 'case-baobei-p8-c3.txt',
       'case-baobei-p9-c1.txt', 'case-baobei-p9-c2.txt', 'case-baobei-p9-c3.txt',
     ],
+    worcle: ['case-worcle.txt'],
+    tyumen: ['case-tyumen-c1.txt', 'case-tyumen-c2.txt', 'case-tyumen-c3.txt', 'case-tyumen-c4.txt', 'case-tyumen-c5.txt'],
+    cybersport: ['case-cybersport-c1.txt', 'case-cybersport-c2.txt', 'case-cybersport-c3.txt', 'case-cybersport-c4.txt', 'case-cybersport-c5.txt'],
+    airship: ['case-airship.txt'],
+    logofolio: ['case-logofolio.txt'],
   };
 
   const imageRepairs = {
@@ -53,7 +64,7 @@
       });
     })
     .catch(() => images.forEach((image) => {
-      if (image.dataset.imageKey !== 'team') image.classList.add('image-unavailable');
+      if (imageSources[image.dataset.imageKey]) image.classList.add('image-unavailable');
     }));
 
   function setAccordion(trigger, open) {
